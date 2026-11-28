@@ -276,9 +276,12 @@ def real(bench, step, unread):
     made = bench.ok("styleSkill", source)
     body = body_of(bench, made)
     assert made["kind"] == "style" and "nothing else from any book" in body and "direct speech" in body, (made, body)
-    holds_nothing(body, [text, TEXT], ["Odile", "Fenwright", "Pemberton", "Quay in Spring"])
+    holds_nothing(body, [text], ["Odile", "Fenwright", "Pemberton", "Quay in Spring"])
     refused = bench.run("styleSkill", unread)
     assert "only as far as you have read" in refused.get("error", ""), refused
+    # The author's books are all its sources, the one that holds PHRASE too: the
+    # line the first skill may say of scenes is left out of the author's.
     author = bench.ok("styleSkill", {"author": AUTHOR})
+    assert source in author["books"] and len(author["books"]) > 1, author
     holds_nothing(body_of(bench, author), [text, TEXT], ["Odile", "Fenwright", "Pemberton"])
     step("with Omabook's own style profiles, a skill is made of a book read and of its author; a book not begun is refused")

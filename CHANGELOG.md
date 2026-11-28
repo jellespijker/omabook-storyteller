@@ -18,7 +18,7 @@ moves those lines under its version.
   paragraphs, dialogue, person and tense, voice, tone, pace, tension and where
   the turns fall. It carries technique only: it is written in the plugin's own
   words, and any line holding a name or phrase of the books is left out. It
-  needs an Omabook with style profiles, newer than 0.5.3; on an older one the
+  needs Omabook 0.6.0 or newer, which has style profiles; on an older one the
   command isn't there (#7).
 - A branch of a story splits off its timeline: branching asks where, offering
   what happens in each chapter you have been in, and with Omabook 0.4.1 or

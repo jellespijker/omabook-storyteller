@@ -191,7 +191,7 @@ Your skills live in `data/skills/`, which survives updates; one with the name of
 
 ### In the manner of books or an author
 
-On an Omabook that measures how books are written (style profiles, `omabook.library.style` in `omabook plugin api`; 0.5.3 and older don't), select a book on the shelf and run **Storyteller: write in the manner of books or an author**. Choose the books, or an author over their books, and Storyteller makes a style skill of your own from their profiles, then offers the form of a new story with it ticked. From the command line:
+On an Omabook that measures how books are written (style profiles, `omabook.library.style` in `omabook plugin api`; 0.6.0 and newer do), select a book on the shelf and run **Storyteller: write in the manner of books or an author**. Choose the books, or an author over their books, and Storyteller makes a style skill of your own from their profiles, then offers the form of a new story with it ticked. From the command line:
 
 ```bash
 omabook plugin run storyteller styleSkill '[12]'                        # one book
