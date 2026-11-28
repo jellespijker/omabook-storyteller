@@ -10,6 +10,11 @@ moves those lines under its version.
 
 ## [Unreleased]
 
+## [1.6] - 2026-11-28
+
+Needs Omabook 0.1.7.1 or newer; writing in the manner of books or an author needs 0.6.0, and a branch
+drawn in the chronology needs 0.4.1.
+
 ### Added
 
 - Write in the manner of books or an author: "Storyteller: write in the manner
