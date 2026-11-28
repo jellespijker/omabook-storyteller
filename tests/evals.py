@@ -180,11 +180,17 @@ def quality(bench, chosen, workspace, iteration, jobs, attempts=3):
     # One library a worker: two Omabooks can't open one library at once,
     # and the evals need no books.
     local = threading.local()
+    making = threading.Lock()
 
     def library():
         if not hasattr(local, "library"):
             local.library = os.path.join(bench.scratch, "library-%d" % threading.get_ident())
-            os.makedirs(local.library, exist_ok=True)
+            # Made as one asks for a new one: since Omabook 0.5.4 `--library`
+            # makes none (jellespijker/omabook#248). One at a time, as each
+            # writes the scratch settings.
+            with making:
+                subprocess.run([bench_module.OMABOOK, "libraries", "--use", local.library, "--create"],
+                               env=bench.env, capture_output=True, check=True)
         return local.library
 
     def call(what, *arguments):

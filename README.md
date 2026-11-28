@@ -468,7 +468,7 @@ omabook graph show --scope world:smb…                              # the reade
 
 A new story is six requests and can take longer than ten minutes with a slow model: give it room with `--wait 30`. If a run is cut off all the same, nothing is lost, and `omabook plugin run storyteller resume` carries on from the request that was cut off.
 
-To try the plugin without installing it, point `--folder` at the folder that holds it and `--library` at a scratch library: `omabook plugin run storyteller startStory '["…"]' --folder ~/src --library /tmp/books`. The story is made and its format is known for that run. Reading the book afterwards (`omabook toc`, the window) needs the plugin installed, since that is where Omabook looks for formats; `tests/run.py` therefore installs it into a scratch config folder.
+To try the plugin without installing it, point `--folder` at the folder that holds it and `--library` at a scratch library, made first with `omabook list --library /tmp/books --create` (before Omabook 0.5.4, naming it is enough): `omabook plugin run storyteller startStory '["…"]' --folder ~/src --library /tmp/books`. The story is made and its format is known for that run. Reading the book afterwards (`omabook toc`, the window) needs the plugin installed, since that is where Omabook looks for formats; `tests/run.py` therefore installs it into a scratch config folder.
 
 ## Tests
 
