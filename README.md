@@ -189,6 +189,26 @@ Write it as plain guidance about what the writing does: qualities, practices, th
 
 Your skills live in `data/skills/`, which survives updates; one with the name of a built-in one takes its place. `switchSkill '["wry", false]'` switches any skill off (it is offered to no story and stops shaping those that had it; the setting `skills_off`), `removeSkill '["cold-open"]'` removes one of yours. `skills '[true]'` lists them all, with any that are switched off or can't be used, and why.
 
+### In the manner of books or an author
+
+On an Omabook that measures how books are written (style profiles, `omabook.library.style` in `omabook plugin api`; 0.5.3 and older don't), select a book on the shelf and run **Storyteller: write in the manner of books or an author**. Choose the books, or an author over their books, and Storyteller makes a style skill of your own from their profiles, then offers the form of a new story with it ticked. From the command line:
+
+```bash
+omabook plugin run storyteller styleSkill '[12]'                        # one book
+omabook plugin run storyteller styleSkill '[[12, 14]]'                  # several
+omabook plugin run storyteller styleSkill '[{"author": "Ann Author"}]'  # an author; "tenant" picks a top-level collection
+```
+
+What it takes is **technique only**:
+
+- sentence and paragraph length and how much they vary, the share of dialogue, scene or summary, the vocabulary and reading level, the person and tense;
+- where you had the books described with AI in Omabook: voice, tone, pace and three ways of telling (an unreliable narrator, a frame story, flashbacks). Tropes that say what a book is about (a heist, revenge) are not taken;
+- from books you have read to the end: how tension runs, and how far in the turns fall. Chapter length is left to the story's own settings.
+
+No sentence, name, place or plot goes along. The skill is written in the plugin's own words (`lib/styleprompts.js`, `lib/describedprompts.js`): a profile's numbers choose among them and its words are looked up in fixed lists, so the AI is not asked and nothing of a book is copied. Each line is then checked against the source books: one that holds a name the graph, the library or the originality rule knows, a word a book only writes with a capital, or a run of five words found in a book, is left out (how many is said, not which: you may not have reached it). The skill also tells the model to take the techniques and nothing else, and the originality rule stands as for every story.
+
+A profile covers only what you have read, so a book not begun tells nothing. Making the skill again for the same books or author, after reading further, replaces it. It is an ordinary style skill after that: `skill`, `removeSkill` and the story's skills treat it as any other.
+
 ### Skills elsewhere
 
 Other people's fiction skills that are worth a look, and why they are not bundled:

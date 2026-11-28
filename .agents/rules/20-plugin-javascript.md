@@ -24,7 +24,9 @@ somewhere it shouldn't. Enforced by `rules/js/*.yml` on the lines a change adds.
   `omabook.ai.available()` may be asked anywhere. (`ai-through-ai`)
 - **Every word sent to the model is in `Prompts`** (`lib/prompts.js`), so all of
   them can be read in one place; only the words of the skills' evals are beside
-  it, in `EvalPrompts` (`lib/evalprompts.js`). (`prompts-in-prompts`, a warning)
+  it, in `EvalPrompts` (`lib/evalprompts.js`), and those of a skill made from
+  style profiles in `StylePrompts` and `DescribedPrompts`. (`prompts-in-prompts`,
+  a warning)
 - **Originality is a rule, not a hope**: every name a story invents goes
   through `Originality`; nothing may reuse the people, places or plots of
   existing books.

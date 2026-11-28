@@ -20,10 +20,11 @@ that every file in `lib/` is included, and that each makes exactly one global.
 |---|---|
 | `Util`, `Config` | helpers and settings: know nothing of stories |
 | `Stories` | the `.story` file and its book format |
-| `Prompts` | **every word sent to the model**, in one place |
+| `Prompts` | **every word sent to the model**, in one place (the skills' evals in `EvalPrompts`, a skill made from style profiles in `StylePrompts` and `DescribedPrompts`) |
 | `Ai` | **the only way to ask the model**; checks every answer |
 | `Originality`, `Taste`, `Skills`, `World`, `Checks` | what a story is made from and checked against |
 | `Jobs`, `Status` | work in progress on disk; what the panel shows |
+| `Techniques`, `Profiles`, `Echoes`, `Manner` | a style skill from Omabook's style profiles: reading them, checking it against the books, making it |
 | `Writer`, `Reading` | planning and writing; what the reader does |
 | `main.js` | the front door: registers the format, commands, panel and events |
 

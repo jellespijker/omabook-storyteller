@@ -35,6 +35,12 @@ omabook.include("lib/ai.js");           // Ai: asking the model, checking the an
 omabook.include("lib/originality.js");  // Originality: the forbidden names
 omabook.include("lib/taste.js");        // Taste: what the reader likes, as abstractions
 omabook.include("lib/skills.js");       // Skills: Markdown files that shape how a story is written
+omabook.include("lib/evaluate.js");     // Evaluate: the requests of the skills' evals
+omabook.include("lib/styleprompts.js"); // StylePrompts: the words of a skill made from style profiles
+omabook.include("lib/describedprompts.js"); // DescribedPrompts: its words for what a model described
+omabook.include("lib/techniques.js");   // Techniques: what a style profile says, in those words
+omabook.include("lib/profiles.js");     // Profiles: how Omabook says books are written
+omabook.include("lib/echoes.js");       // Echoes: whether words are a book's names or phrases
 omabook.include("lib/world.js");        // World: the two graphs of a story
 omabook.include("lib/checks.js");       // Checks: what a program can count in a draft
 omabook.include("lib/jobs.js");         // Jobs: work in progress, kept on disk
@@ -46,6 +52,7 @@ omabook.include("lib/sharing.js");      // Sharing: a story's world in a publish
 omabook.include("lib/reading.js");      // Reading: page turns, steering, questions
 omabook.include("lib/removal.js");      // Removal: a story, its world, and the stories that share it
 omabook.include("lib/forms.js");        // Forms: what the reader is asked to fill in
+omabook.include("lib/manner.js");       // Manner: a skill from how books or an author write
 
 // 2. What the plugin adds to Omabook.
 
@@ -185,6 +192,10 @@ command("story-shared-world", "Storyteller: write in a world shared with you", "
         return values ? writeInSharedWorld(values.scope, values.wish, [], null, values.share !== false) : null;
     });
 });
+
+// A style skill from how books or an author write; only on an Omabook that
+// has style profiles (see manner.js).
+Manner.register(command, startFromForm);
 
 // 3. What the reader does. The three reader events carry the same thing:
 //    {id, generated, identifiers, section, sections, fraction, percent}.
@@ -427,29 +438,15 @@ function removeSkill(id) { return Skills.remove(id); }
 // Switches a skill off (it is offered to no story and shapes none), or on.
 function switchSkill(id, on) { return Skills.switchOn(id, on !== false); }
 
+// A skill from how a book (its number), several (a list of them) or an
+// author ({"author": "..."}) write, as far as they are read: technique only.
+function styleSkill(what) { return Manner.make(what); }
+
 // For the skills' evals (tests/evals.py --quality): a brief written with a
 // skill, or with none (`id` empty), and a result graded against statements.
 // Each is one request to the AI set up in Omabook.
-function evalDraft(id, brief) {
-    const chosen = id ? [Skills.find(id, true)].filter(Boolean) : [];
-    if (id && chosen.length === 0)
-        throw new Error("There is no skill called \"" + id + "\".");
-    const before = Ai.tally();
-    return Ai.prose("eval", EvalPrompts.evalTask(Util.text(brief), chosen.map(Skills.snapshot))).then(function (text) {
-        return {text: text, cost: Ai.since(before)};
-    });
-}
-
-function evalGrade(text, statements) {
-    return Ai.json("grade", EvalPrompts.grade(text, Util.list(statements)), function (answer) {
-        const grades = Util.list(answer.grades);
-        if (grades.length !== Util.list(statements).length)
-            throw new Error("it grades " + grades.length + " statements, and there are " + Util.list(statements).length);
-        return grades.map(function (grade, index) {
-            return {text: Util.list(statements)[index], passed: grade.passed === true, evidence: Util.clip(grade.evidence, 400)};
-        });
-    });
-}
+function evalDraft(id, brief) { return Evaluate.draft(id, brief); }
+function evalGrade(text, statements) { return Evaluate.grade(text, statements); }
 
 // A story's skills, and when they were chosen or changed.
 function storySkills(bookId) {
