@@ -31,6 +31,8 @@ import sys
 import threading
 import time
 
+import branches
+import evalrun
 import sharing
 from bench import NAME, OMABOOK, ROOT, Bench, names
 
@@ -171,6 +173,8 @@ def main():
         bench.ok("removeSkill", "good-one")
         server.shutdown()
         step("skills are installed from a GitHub repository, folder or file, through the same checks; a bad one in a folder is refused alone")
+
+        evalrun.check(bench, step)
 
         # ---------------------------------------------------------- a new story
         bench.control(collide_world=True, bad_once="cast")
@@ -378,29 +382,9 @@ def main():
         assert len(bench.story(story_id)["chapters"]) == 4
         step("a sequel is a new book in a copy of the same world, with the old plot as history")
 
-        # ------------------------------------------------------------------ fork
-        bench.control()
-        made = bench.ok("branch", book, "What if she burns the ledger?", 2)
-        fork_book, fork_id = made["book"], made["story"]
-        fork, parent = bench.story(fork_id), bench.story(story_id)
-        assert bench.tasks() == ["replan", "chapter", "revise", "update"], bench.tasks()
-        assert "What if she burns the ledger?" in bench.calls()[0]["prompt"]
-        assert fork["lineage"]["kind"] == "fork" and fork["lineage"]["story"] == story_id and fork["lineage"]["chapter"] == 2
-        assert fork["lineage"]["difference"] == "What if she burns the ledger?" and fork["title"] == "The Glass Tithe: The Other Door"
-        assert [chapter["text"] for chapter in fork["chapters"][:2]] == [chapter["text"] for chapter in parent["chapters"][:2]]
-        assert len(fork["chapters"]) == 3 and fork["chapters"][2]["number"] == 3 and len(parent["chapters"]) == 4
-        assert fork["world"]["seen"] == "world:" + fork_id and fork["world"]["plan"] == "world:" + fork_id + ":plan"
-        fork_seen, fork_plan = bench.scope(fork["world"]["seen"]), bench.scope(fork["world"]["plan"])
-        assert "Weight of chapter 2" in names(fork_seen) and "Weight of chapter 3" not in names(fork_seen), names(fork_seen)
-        assert "Weight of chapter 4" not in names(fork_plan) and "Weight of chapter 2" in names(fork_plan) and "Ilse Marrow" in names(fork_plan)
-        assert "Weight of chapter 4" in names(bench.scope(plan)), "the parent's world is untouched"
-        listed = {entry["id"]: entry for entry in bench.json("list")}
-        assert listed[fork_book]["identifiers"]["storyteller"] == fork_id and listed[fork_book]["title"] == fork["title"]
-        assert "A branch of" in bench.json("show", fork_book)["description"]
-        assert bench.json("progress", fork_book)["section"] == 2, "a branch opens at the first chapter that is its own"
-        assert bench.json("progress", sequel_book)["section"] == 0
-        assert [skill["id"] for skill in fork["skills"]] == [skill["id"] for skill in parent["skills"]], "a branch is written as its parent was"
-        step("a branch is a new book: the chapters up to there, both graphs copied and cut back, its lineage kept")
+        # ----------------------------------------- a branch, and its timeline
+        fork_book, fork_id = branches.check(bench, step, {"story": story_id, "book": book, "sequel_book": sequel_book, "plan": plan})
+        fork = bench.story(fork_id)
 
         # ------------------------------------------------ not for other books
         bench.control()
@@ -612,6 +596,7 @@ def main():
         assert human in left and book not in left and sequel_book not in left and fork_book not in left
         assert [one["story"] for one in bench.ok("stories")] == [second[0]["story"]], "a story of another world stays"
         step("removing the world with every story in it takes them all, and nothing of any other world or book")
+        branches.gone(bench, step)
 
         # The plugin kept somewhere else than the plugin folder, as while
         # it is being written: its format still reads its books.

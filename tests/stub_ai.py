@@ -179,6 +179,7 @@ def update(prompt):
     number = int(re.search(r"just written chapter (\d+) of", prompt).group(1))
     made = {
         "summary": "In chapter %d Ilse Marrow counted the tithe and found it short." % number,
+        "event": f"Weight {number} turns out false",
         "knows": [
             {"kind": "character", "name": "Ilse Marrow", "aliases": [], "summary": "The tally-keeper; by chapter %d she doubts the ledger." % number},
             {"kind": "place", "name": "Ninefold Market", "aliases": [], "summary": "Where the glass is weighed."},

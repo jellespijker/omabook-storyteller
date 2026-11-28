@@ -4,11 +4,11 @@
     "*": 500
   },
   "files": {
-    "lib/prompts.js": 645,
+    "lib/prompts.js": 607,
     "lib/skills.js": 569,
     "lib/world.js": 546,
-    "lib/writer.js": 606,
-    "main.js": 638,
-    "tests/run.py": 644
+    "lib/writer.js": 510,
+    "main.js": 592,
+    "tests/run.py": 629
   }
 }

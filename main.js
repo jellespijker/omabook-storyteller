@@ -30,6 +30,7 @@ omabook.include("lib/util.js");         // Util: small helpers
 omabook.include("lib/config.js");       // Config: the settings and their defaults
 omabook.include("lib/storyfile.js");    // Stories: the .story file and its book format
 omabook.include("lib/prompts.js");      // Prompts: every word sent to the model
+omabook.include("lib/evalprompts.js");  // EvalPrompts: the words for the skills' evals
 omabook.include("lib/ai.js");           // Ai: asking the model, checking the answer
 omabook.include("lib/originality.js");  // Originality: the forbidden names
 omabook.include("lib/taste.js");        // Taste: what the reader likes, as abstractions
@@ -38,10 +39,13 @@ omabook.include("lib/world.js");        // World: the two graphs of a story
 omabook.include("lib/checks.js");       // Checks: what a program can count in a draft
 omabook.include("lib/jobs.js");         // Jobs: work in progress, kept on disk
 omabook.include("lib/status.js");       // Status: the panel and the line at the bottom
+omabook.include("lib/shapes.js");       // Shapes: what each answer must hold
+omabook.include("lib/timeline.js");     // Timeline: a branch, in Omabook's chronology
 omabook.include("lib/writer.js");       // Writer: a new story, a chapter, a branch, a sequel
 omabook.include("lib/sharing.js");      // Sharing: a story's world in a published or shared collection
 omabook.include("lib/reading.js");      // Reading: page turns, steering, questions
 omabook.include("lib/removal.js");      // Removal: a story, its world, and the stories that share it
+omabook.include("lib/forms.js");        // Forms: what the reader is asked to fill in
 
 // 2. What the plugin adds to Omabook.
 
@@ -153,9 +157,8 @@ command("story-ask", "Storyteller: ask the author", "reader", "Ctrl+Shift+A", "g
 // refuses any other book for whoever calls it another way: the command
 // line, another plugin, a future mistake here.
 command("story-branch", "Storyteller: branch the story from here", "reader", "Ctrl+Shift+B", "generated", function (context) {
-    Stories.own(context.book, "branched");
-    return askReader("How should it go differently from here?", "What changes from this chapter on.")
-        .then(function (difference) { return difference === null ? null : branch(context.book, difference); });
+    return omabook.ui.form(Forms.branch(context.book))
+        .then(function (values) { return values ? branch(context.book, values.difference, values.chapter) : null; });
 });
 
 command("story-skills", "Storyteller: choose the story's skills", "reader", "Ctrl+Shift+K", "generated", function (context) {
@@ -260,59 +263,10 @@ function formCheck() {
     return omabook.ui.form(storyForm()).then(function () { return null; });
 }
 
-// The stories a new one can be linked to: those with a chapter, newest first.
-function toldStories() {
-    return Stories.all().filter(function (story) { return story.chapters.length > 0; })
-        .sort(function (a, b) { return a.created < b.created ? 1 : -1; });
-}
+function storyForm() { return Forms.story(); }
 
-// The form, as omabook.ui.form takes it. Where the story lives is offered
-// only when there are stories to link it to; a sequel only to one that has
-// ended. A field that doesn't apply to the choice is hidden (`when`).
-function storyForm() {
-    const told = toldStories(), linked = ["world", "sequel", "branch"];
-    const fields = [
-        {id: "wish", type: "textarea", label: "What should it be?",
-         placeholder: "A mood, a kind of story, a what-if. Leave it empty to be surprised."}
-    ];
-    if (told.length > 0) {
-        const where = [{value: "new", label: "A world of its own", help: "A new world, new people, a new plot."},
-                       {value: "world", label: "A new story in the world of one of yours",
-                        help: "The world as you know it from that book, new people and a new plot. Nothing it established is contradicted, and nothing it hasn't shown you is given away."}];
-        if (told.some(function (story) { return story.ended; }))
-            where.push({value: "sequel", label: "A sequel to one that has ended", help: "The same world, later: what that book left behind, and a new plot."});
-        where.push({value: "branch", label: "A branch of one, from a chapter", help: "The chapters up to there, and from there it goes another way."});
-        fields.push({id: "where", type: "choice", label: "Where does it live?", value: "new", choices: where});
-        fields.push({id: "story", type: "choice", label: "Which story?", when: {where: linked},
-                     choices: told.map(function (story) {
-                         return {value: story.id, label: story.title,
-                                 help: story.chapters.length + (story.chapters.length === 1 ? " chapter" : " chapters") + (story.ended ? ", ended" : ", still being written")};
-                     })});
-        fields.push({id: "chapter", type: "number", label: "Branch from chapter", min: 1, value: 1, when: {where: "branch"},
-                     max: Math.max.apply(null, told.map(function (story) { return story.chapters.length; })),
-                     help: "It keeps the chapters up to this one, and goes its own way after."});
-    }
-    const notBranch = told.length > 0 ? {where: ["new", "world", "sequel"]} : undefined;
-    function only(field) {
-        if (notBranch)
-            field.when = notBranch;
-        return field;
-    }
-    fields.push(only({id: "skills", type: "multi", label: "Write it with", value: Config.get("skills"),
-                      choices: Skills.all().map(function (skill) { return {value: skill.id, label: skill.title, help: skill.description}; }),
-                      help: "Skills shape the style, the structure, the genre and the craft. None: the house style. A sequel or a story in another's world is written as that one was unless you choose."}));
-    fields.push(only({id: "pov", type: "choice", label: "Point of view", value: "story",
-                      choices: [{value: "story", label: "Let the story decide"}, {value: "first", label: "First person"},
-                                {value: "third", label: "Close third person"}],
-                      help: "A skill that sets the point of view goes first."}));
-    fields.push({id: "tone", type: "text", label: "Tone", placeholder: "Warm, eerie, wry, tender… Empty: the story finds its own."});
-    fields.push(only({id: "chapters", type: "number", label: "Chapters", min: 2, max: 60, value: Config.get("chapters"),
-                      help: "Where the plan aims; steering can change it."}));
-    fields.push(only({id: "words", type: "number", label: "Words a chapter", min: 150, max: 6000, step: 50,
-                      value: Math.round(Config.get("chapter_words") / 50) * 50, help: "The biggest lever on what a story costs."}));
-    return {title: "Write a new story", accept: "Start Writing", fields: fields,
-            intro: "Storyteller writes it for you, with the AI set up in Omabook: an original story, with no people, places or plots from other books. Chapter one is ready in a few minutes; the rest are written as you read."};
-}
+// The form that asks where a story splits off, as the branch command puts it.
+function branchForm(bookId) { return Forms.branch(bookId); }
 
 function lengthOf(given) {
     if (!given || (!given.chapters && !given.words))
@@ -433,7 +387,7 @@ function askAuthor(bookId, question, spoilers) {
 // is in (or `chapter`, counted from 1), which goes its own way from there.
 function branch(bookId, difference, chapter) {
     const mine = Stories.own(bookId, "branched");
-    const upTo = Math.max(1, Math.min(mine.story.chapters.length, Number(chapter) || Reading.place(mine.book.id).section + 1));
+    const upTo = Math.max(1, Math.min(mine.story.chapters.length, Number(chapter) || Stories.place(mine.book.id).section + 1));
     return Writer.fork(mine.story, mine.book.id, upTo, difference).then(function (made) { return opened(made, upTo); });
 }
 
@@ -481,13 +435,13 @@ function evalDraft(id, brief) {
     if (id && chosen.length === 0)
         throw new Error("There is no skill called \"" + id + "\".");
     const before = Ai.tally();
-    return Ai.prose("eval", Prompts.evalTask(Util.text(brief), chosen.map(Skills.snapshot))).then(function (text) {
+    return Ai.prose("eval", EvalPrompts.evalTask(Util.text(brief), chosen.map(Skills.snapshot))).then(function (text) {
         return {text: text, cost: Ai.since(before)};
     });
 }
 
 function evalGrade(text, statements) {
-    return Ai.json("grade", Prompts.grade(text, Util.list(statements)), function (answer) {
+    return Ai.json("grade", EvalPrompts.grade(text, Util.list(statements)), function (answer) {
         const grades = Util.list(answer.grades);
         if (grades.length !== Util.list(statements).length)
             throw new Error("it grades " + grades.length + " statements, and there are " + Util.list(statements).length);

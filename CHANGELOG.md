@@ -10,6 +10,14 @@ moves those lines under its version.
 
 ## [Unreleased]
 
+### Added
+
+- A branch of a story splits off its timeline: branching asks where, offering
+  what happens in each chapter you have been in, and with Omabook 0.4.1 or
+  newer the chronology draws the branch leaving the story at that event, with
+  what happens after it on the branch's own timeline. Only stories you branch
+  put events there, each shown no earlier than you read it (#5).
+
 ## [1.5] - 2026-11-20
 
 ### Added

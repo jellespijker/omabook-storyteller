@@ -8,7 +8,7 @@
 // It starts a story from its key (the form Omabook draws for the plugin),
 // types in the panel's steer field (which must not set off the reader's
 // single-key shortcuts), pages on until the next chapter arrives (the reader must keep its place), opens the graph
-// view, asks the author, branches, opens a book by a person (no panel, no
+// view, asks the author, branches (at the chapter in hand), opens a book by a person (no panel, no
 // story commands), and ends by requiring that QML warned of nothing.
 // STORYTELLER is the plugin's folder; SHOTS a folder for screenshots.
 #include <QDir>
@@ -370,7 +370,7 @@ private slots:
 
         // --- Branch from here, by its key.
         desk.key(Qt::Key_B, Qt::ControlModifier | Qt::ShiftModifier);
-        QTRY_VERIFY2(desk.value("pluginAsk", "opened").toBool(), "Ctrl+Shift+B did not ask how the branch should differ");
+        QTRY_VERIFY2(desk.value("pluginForm", "opened").toBool(), "Ctrl+Shift+B did not ask how the branch should differ and where");
         desk.type("she burns the ledger");
         desk.shot("10-branch-ask");
         desk.key(Qt::Key_Return);
@@ -398,7 +398,8 @@ private slots:
         desk.key(Qt::Key_B, Qt::ControlModifier | Qt::ShiftModifier);
         desk.key(Qt::Key_S, Qt::ControlModifier | Qt::ShiftModifier);
         QTest::qWait(500);
-        QVERIFY2(!desk.value("pluginAsk", "opened").toBool(), "a story command was offered on a person's book");
+        QVERIFY2(!desk.value("pluginAsk", "opened").toBool() && !desk.value("pluginForm", "opened").toBool(),
+                 "a story command was offered on a person's book");
         QCOMPARE(desk.stories().size(), before);
         QCOMPARE(desk.calls().size(), asked);
         desk.shot("13-plain-book");

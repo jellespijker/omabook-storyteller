@@ -95,7 +95,7 @@ From the command line: `sharedWorlds [<book>, ...] ["graph"]` says what a collec
 | Reader | `Ctrl+Shift+S` | **Steer the story**: "more of the smuggler", "kill nobody", "slower", "follow the sister". |
 | Reader | `Ctrl+Shift+A` | **Ask the author** about the story so far. No spoilers unless you ask for them in so many words ("spoil me: …"). |
 | Reader | `Ctrl+Shift+N` | **Write the next chapter now**, without waiting to be near the end. Also tries again after a problem. |
-| Reader | `Ctrl+Shift+B` | **Branch the story from here**: a new book with the chapters up to the one you are in, which then goes another way. |
+| Reader | `Ctrl+Shift+B` | **Branch the story from here**: say how it should go differently and where it splits off (the chapter you are in, or after what happens in an earlier one): a new book with the chapters up to there, which then goes another way. |
 | Anywhere | `Ctrl+Shift+E` | **Write a sequel** in the world of a story that has ended. |
 | Reader | `Ctrl+Shift+K` | **Choose the story's skills**, from the next chapter on. |
 
@@ -242,7 +242,7 @@ Why two scopes rather than one graph with a "spoiler" flag: a flag hides nothing
 
 Both graphs grow as the story does. After each chapter the model is asked what the chapter established; things it invented on the way join the author's graph, the ledger of seeds and promises is brought up to date, and the reader's graph gets its share when you get there. That growing world is what a sequel or a branch starts from.
 
-The general graph is read, never written: it is where the taste profile and the forbidden names come from.
+The general graph is where the taste profile and the forbidden names come from, and Storyteller writes nothing of its worlds there. The one thing it does write is the timelines of stories you branch (see [Branching](#branching)).
 
 ### How a story is planned, and a chapter written
 
@@ -306,7 +306,17 @@ A question to the author is answered from what you have read and nothing more: t
 
 ### Branching
 
-"Branch the story from here" makes a new book: the chapters up to the one you are in, a copy of both graphs with everything later taken back out, the plan revised for the way you said it should differ, and the first chapter of the new road, which is where the new book opens. Its lineage (which story, which chapter, what you asked for) is in its file and its description. The original is untouched, and the two go on independently.
+"Branch the story from here" asks how it should go differently and where it splits off. The places offered are the chapters you have been in, each named by what happens in it once you have finished it, and the one you are in is chosen to begin with. It then makes a new book: the chapters up to that one, a copy of both graphs with everything later taken back out, the plan revised for the way you said it should differ, and the first chapter of the new road, which is where the new book opens. Its lineage (which story, which chapter, what you asked for, after which event) is in its file, and the panel says where it splits off. The original is untouched, and the two go on independently.
+
+#### The timeline
+
+With Omabook 0.4.1 or newer a branch is also drawn in the chronology (`omabook chronology`, and the timeline in the window). The story and its branch each have their book's timeline, with one event a chapter, the one the chapter turns on, in order; the branch's splits off the story's at the event of the last chapter they share. What the two share is shown on both, and what happens after is on each one's own: nothing a branch does is put on the story's timeline, on real history or on any other book's. A branch can be branched again.
+
+- Only stories you branch are on a timeline. Their events are in Omabook's general graph, as timelines are, so they show in its graph view, and go with the graph where you share it, even for a story whose world you keep at home.
+- An event is shown no earlier than you have read it. One you branch at before finishing its chapter in the original is revealed where you are in it; branch from a chapter you have not opened (from the form on the shelf, or the command line) and the split is drawn once you have read that far in the original.
+- Omabook keeps the graphs of books in different top-level collections apart. A branch filed apart from its story is written all the same, but no split is drawn until both are in the same one; Storyteller says so.
+- Removing a story takes its events and timeline with it, except what a branch you keep shares with it.
+- Chapters written before this version name their event by their title.
 
 ### When things go wrong
 
@@ -393,6 +403,7 @@ lib/util.js           small helpers: ids, clipping, reading JSON out of an answe
 lib/config.js         the settings and their defaults
 lib/storyfile.js      the .story file: its shape, reading and writing it, the book format, publishing
 lib/prompts.js        every word sent to the model, one function per request
+lib/evalprompts.js    the words of the skills' evals
 lib/ai.js             asking the model and checking the answer; one retry
 lib/originality.js    the forbidden names: collecting them, finding them, having them renamed
 lib/skills.js         skills: reading, checking and refusing them, choosing them, adding and installing them
@@ -401,10 +412,13 @@ lib/taste.js          what the reader likes, as abstractions with the names take
 lib/world.js          the two graphs: laying a world in, reading it back as text, revealing, copying, cutting back
 lib/jobs.js           work in progress on disk, so it survives a crash
 lib/status.js         what the panel and the line at the bottom of the window say
+lib/shapes.js         what each answer of the model must hold to be used
+lib/timeline.js       a branch in Omabook's chronology: events, timelines, where they split
 lib/writer.js         the writing: a new story, a chapter, a branch, a sequel, a story in another's world, as stages
 lib/sharing.js        a story's world in a published or shared collection; writing in a world shared with you
 lib/reading.js        page turns (when to write, what to reveal), steering, asking the author
 lib/removal.js        removing a story, its world, and asking about the stories that share it
+lib/forms.js          the forms: a new story from the shelf, and where a branch splits off
 skills/               the built-in skills, each <name>/SKILL.md with its evals/
 docs/craft.md         how stories work and what is known about long fiction from models, with sources
 tests/run.py          the tests: the whole life of a story, driven from the command line
@@ -463,7 +477,7 @@ python3 tests/run.py            # needs omabook on the PATH, or OMABOOK=/path/to
 python3 tests/run.py --keep     # leave the scratch folder to look at
 ```
 
-The tests need no window and no model. They make a scratch home, a scratch library with one ordinary book and a little graph, copy the plugin into a scratch plugin folder, set Omabook's AI to the command `tests/stub_ai.py`, and then drive `omabook plugin run` through the whole life of a story (51 steps): skills loaded, refused for imitation, for speaking over the rules, for injected markers and for taken names, added, switched off and removed, and installed from a GitHub repository, folder and file (served by the test itself); a story started with two skills, which reach the requests of their stages and no others; a world built in its own scope, a collision with a library name rejected and renamed, chapter one read over and mended by edits (one that can't be placed is left out), costs kept by task, continuity kept in the plan graph and handed on, page turns that do and do not write chapter two, steering (with "write it lusher" choosing a skill, which puts out the one it excludes), the panel adding and removing skills, asking the author with and without spoilers, a chapter interrupted and picked up (in the update and in the editor's pass, neither paid for twice), the end, a sequel and a branch written with their parent's skills, a branch with copied graphs and lineage, the refusals for a book by a person, answers that are no good, and a lost working copy restored; and a story in a shared collection (`tests/sharing.py`): what a collection takes of it and what it leaves, its file only when chosen, each thing of its world marked where it was met, a published snapshot with nothing of the plan or the chapters in it, and a friend on a second scratch home who subscribes to it and joins a shared space of it through a folder (and, with an Omabook that carries worlds, gets the world cut at their place and writes a story in it).
+The tests need no window and no model. They make a scratch home, a scratch library with one ordinary book and a little graph, copy the plugin into a scratch plugin folder, set Omabook's AI to the command `tests/stub_ai.py`, and then drive `omabook plugin run` through the whole life of a story (60 steps): skills loaded, refused for imitation, for speaking over the rules, for injected markers and for taken names, added, switched off and removed, and installed from a GitHub repository, folder and file (served by the test itself); a story started with two skills, which reach the requests of their stages and no others; a world built in its own scope, a collision with a library name rejected and renamed, chapter one read over and mended by edits (one that can't be placed is left out), costs kept by task, continuity kept in the plan graph and handed on, page turns that do and do not write chapter two, steering (with "write it lusher" choosing a skill, which puts out the one it excludes), the panel adding and removing skills, asking the author with and without spoilers, a chapter interrupted and picked up (in the update and in the editor's pass, neither paid for twice), the end, a sequel and a branch written with their parent's skills, a branch with copied graphs and lineage, its timeline split off its parent's, cut where the reader is, branched again and removed (`tests/branches.py`), the refusals for a book by a person, answers that are no good, and a lost working copy restored; and a story in a shared collection (`tests/sharing.py`): what a collection takes of it and what it leaves, its file only when chosen, each thing of its world marked where it was met, a published snapshot with nothing of the plan or the chapters in it, and a friend on a second scratch home who subscribes to it and joins a shared space of it through a folder (and, with an Omabook that carries worlds, gets the world cut at their place and writes a story in it).
 
 The skills have evals of their own, in the layout of Anthropic's [skill-creator](https://github.com/anthropics/skills): each skill's `evals/` holds cases (a brief, what a good result looks like, statements to judge it by, and for some a count to compare). `python3 tests/evals.py` checks, with the stand-in model, that every skill loads, is valid Agent Skills front matter, has well-formed cases, and that every skill in `tests/refused/` is refused for its reason. `python3 tests/evals.py --quality` runs every case on the real AI twice, with the skill and without it, has each result graded against the statements and counted, and writes skill-creator's workspace layout (`--skill-creator <its folder>` runs its benchmark over it). That costs: 36 drafts and 36 gradings, about 40 minutes with Claude Code. See [What the evals found](#what-the-evals-found).
 
