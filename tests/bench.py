@@ -64,6 +64,10 @@ class Bench:
             json.dump({"name": "Seed", "script": "main.js", "permissions": ["files"]}, file)
         with open(os.path.join(self.plugins, "seed", "main.js"), "w") as file:
             file.write(SEED_PLUGIN)
+        # Approved as a person would: since Omabook 0.8.0 a plugin stays off until what it asks for is
+        # (jellespijker/omabook#316).
+        for name in (NAME, "seed"):
+            self.omabook("plugin", "enable", name, "--yes")
 
     def omabook(self, *arguments, timeout=120, check=True):
         done = subprocess.run(
