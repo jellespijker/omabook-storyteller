@@ -14,3 +14,18 @@ def choices_have_values(form):
         for choice in field.get("choices", []):
             value = choice["value"] if isinstance(choice, dict) else choice
             assert value != "", (field["id"], choice)
+
+
+def translated(bench):
+    """In each language Storyteller has, nothing the form says is left in English."""
+    for language, title in [("nl", "Een nieuw verhaal schrijven"), ("de", "Eine neue Geschichte schreiben"),
+                            ("fr", "Écrire une nouvelle histoire"), ("es-MX", "Escribir una historia nueva")]:
+        spoken = bench.ok("storyForm", language)
+        assert spoken["missing"] == [], (language, spoken["missing"])
+        assert spoken["made"]["title"] == title, spoken["made"]["title"]
+    assert bench.ok("storyForm", "ja")["made"]["title"] == "Write a new story"
+
+
+def all_well(bench, form):
+    choices_have_values(form)
+    translated(bench)

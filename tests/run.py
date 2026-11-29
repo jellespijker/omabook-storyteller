@@ -460,7 +460,7 @@ def main():
         assert fields["story"]["when"] == {"where": ["world", "sequel", "branch"]} and fields["chapter"]["when"] == {"where": "branch"}
         formchecks.skills_offered(fields["skills"], bench.ok("skills"))
         assert fields["chapters"]["value"] == 4 and fields["words"]["value"] == 200 and fields["words"]["step"] == 50
-        formchecks.choices_have_values(form)
+        formchecks.all_well(bench, form)
         # And Omabook itself takes the form: drawn with no window, it is
         # answered null rather than refused.
         drawn = bench.run("formCheck", {})

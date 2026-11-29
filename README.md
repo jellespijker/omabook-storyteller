@@ -61,6 +61,9 @@ How the four ways of linking differ:
 
 Each story keeps a copy of its world of its own (two scopes of Omabook's knowledge graph, see [The world is two graphs](#the-world-is-two-graphs)), so the stories of one world never write into each other's.
 
+The form speaks Dutch, German, French or Spanish when Omabook (0.8.0 or newer)
+does, built-in skills included; your own skills keep their words.
+
 The entry is not a book of the library: it is in no count, no reading statistics or suggestions, not in the knowledge graph, tidying, sync, catalogs or exports, and not in the file manager. It goes when Storyteller is switched off or removed. Remove it from the shelf (`Delete`, or Remove in its details) and it stays off; the command **Storyteller: put Write a new story on the shelf** brings it back.
 
 ### Removing a story

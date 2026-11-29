@@ -1,6 +1,6 @@
 ---
 name: second-person
-description: "The book says \"you\": the reader is placed inside the protagonist, present or past tense, closely felt."
+description: "The book says “you”: the reader is placed inside the protagonist, present or past tense, closely felt."
 license: MIT
 metadata:
   title: "Second person"

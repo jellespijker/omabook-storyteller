@@ -51,6 +51,8 @@ omabook.include("lib/writer.js");       // Writer: a new story, a chapter, a bra
 omabook.include("lib/sharing.js");      // Sharing: a story's world in a published or shared collection
 omabook.include("lib/reading.js");      // Reading: page turns, steering, questions
 omabook.include("lib/removal.js");      // Removal: a story, its world, and the stories that share it
+omabook.include("lib/wordstables.js");  // WordsTables: the forms in other languages
+omabook.include("lib/words.js");         // Words: what is said in the reader's language
 omabook.include("lib/forms.js");        // Forms: what the reader is asked to fill in
 omabook.include("lib/manner.js");       // Manner: a skill from how books or an author write
 
@@ -270,11 +272,9 @@ function writeFromTheShelf() {
 
 // The form put to Omabook as the shelf entry puts it, for the tests: Omabook
 // checks a form before drawing it, and throws when it can't be drawn.
-function formCheck() {
-    return omabook.ui.form(storyForm()).then(function () { return null; });
-}
+function formCheck() { return Forms.check(); }
 
-function storyForm() { return Forms.story(); }
+function storyForm(language) { return language ? Words.inLanguage(language, Forms.story) : Forms.story(); }
 
 // The form that asks where a story splits off, as the branch command puts it.
 function branchForm(bookId) { return Forms.branch(bookId); }

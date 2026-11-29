@@ -10,6 +10,12 @@ moves those lines under its version.
 
 ## [Unreleased]
 
+### Added
+
+- "Write a new story" and the branch form speak Dutch, German, French and
+  Spanish, built-in skills included, on an Omabook that says its language
+  (0.8.0); elsewhere they stay English (#11).
+
 ### Changed
 
 - "Write a new story" says what the wish and the tone may be under their
