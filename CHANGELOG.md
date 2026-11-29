@@ -10,6 +10,12 @@ moves those lines under its version.
 
 ## [Unreleased]
 
+### Changed
+
+- "Write a new story" says what the wish and the tone may be under their
+  fields, where it stays readable while you type, and shows the skills in
+  groups by kind on an Omabook that has groups (#10).
+
 ## [1.6] - 2026-11-28
 
 Needs Omabook 0.1.7.1 or newer; writing in the manner of books or an author needs 0.6.0, and a branch

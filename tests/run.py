@@ -30,6 +30,7 @@ import time
 
 import branches
 import evalrun
+import formchecks
 import manner
 import sharing
 import skillhub
@@ -457,14 +458,9 @@ def main():
         offered = {choice["value"]: choice for choice in fields["story"]["choices"]}
         assert story_id in offered and fork_id in offered and sequel_id in offered and "ended" in offered[story_id]["help"]
         assert fields["story"]["when"] == {"where": ["world", "sequel", "branch"]} and fields["chapter"]["when"] == {"where": "branch"}
-        assert {choice["value"] for choice in fields["skills"]["choices"]} == {skill["id"] for skill in bench.ok("skills")}
+        formchecks.skills_offered(fields["skills"], bench.ok("skills"))
         assert fields["chapters"]["value"] == 4 and fields["words"]["value"] == 200 and fields["words"]["step"] == 50
-        # Omabook refuses a choice without a value; every choice has one, the
-        # default ones included.
-        for field in form["fields"]:
-            for choice in field.get("choices", []):
-                value = choice["value"] if isinstance(choice, dict) else choice
-                assert value != "", (field["id"], choice)
+        formchecks.choices_have_values(form)
         # And Omabook itself takes the form: drawn with no window, it is
         # answered null rather than refused.
         drawn = bench.run("formCheck", {})
