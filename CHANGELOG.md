@@ -10,6 +10,12 @@ moves those lines under its version.
 
 ## [Unreleased]
 
+## [1.7] - 2026-11-29
+
+Needs Omabook 0.1.7.1 or newer; the translated forms and the skill groups need
+0.8.0, writing in the manner of books or an author needs 0.6.0, and a branch
+drawn in the chronology needs 0.4.1.
+
 ### Added
 
 - "Write a new story" and the branch form speak Dutch, German, French and
@@ -20,7 +26,7 @@ moves those lines under its version.
 
 - "Write a new story" says what the wish and the tone may be under their
   fields, where it stays readable while you type, and shows the skills in
-  groups by kind on an Omabook that has groups (#10).
+  groups by kind on Omabook 0.8.0 or newer (#10).
 
 ## [1.6] - 2026-11-28
 
@@ -97,7 +103,9 @@ Needs Omabook 0.1.2. The first release.
 - A new story is in the library at once, with a page that says how far the
   writing has got.
 
-[Unreleased]: https://github.com/jellespijker/omabook-storyteller/compare/v1.5...HEAD
+[Unreleased]: https://github.com/jellespijker/omabook-storyteller/compare/v1.7...HEAD
+[1.7]: https://github.com/jellespijker/omabook-storyteller/compare/v1.6...v1.7
+[1.6]: https://github.com/jellespijker/omabook-storyteller/compare/v1.5...v1.6
 [1.5]: https://github.com/jellespijker/omabook-storyteller/compare/v1.2.1...v1.5
 [1.2.1]: https://github.com/jellespijker/omabook-storyteller/compare/v1.2...v1.2.1
 [1.2]: https://github.com/jellespijker/omabook-storyteller/compare/v1.1...v1.2
