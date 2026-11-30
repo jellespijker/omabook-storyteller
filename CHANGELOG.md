@@ -10,6 +10,12 @@ moves those lines under its version.
 
 ## [Unreleased]
 
+## [1.8] - 2026-12-01
+
+Needs Omabook 0.1.7.1 or newer; choosing whose manner needs 0.6.0, the
+translated forms and the skill groups need 0.8.0, and a branch drawn in the
+chronology needs 0.4.1.
+
 ### Added
 
 - "Write a new story" asks **In the manner of**: books, an author, a mix, or a
@@ -119,7 +125,8 @@ Needs Omabook 0.1.2. The first release.
 - A new story is in the library at once, with a page that says how far the
   writing has got.
 
-[Unreleased]: https://github.com/jellespijker/omabook-storyteller/compare/v1.7...HEAD
+[Unreleased]: https://github.com/jellespijker/omabook-storyteller/compare/v1.8...HEAD
+[1.8]: https://github.com/jellespijker/omabook-storyteller/compare/v1.7...v1.8
 [1.7]: https://github.com/jellespijker/omabook-storyteller/compare/v1.6...v1.7
 [1.6]: https://github.com/jellespijker/omabook-storyteller/compare/v1.5...v1.6
 [1.5]: https://github.com/jellespijker/omabook-storyteller/compare/v1.2.1...v1.5
