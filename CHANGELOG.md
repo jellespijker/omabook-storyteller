@@ -10,6 +10,22 @@ moves those lines under its version.
 
 ## [Unreleased]
 
+### Added
+
+- "Write a new story" asks **In the manner of**: books, an author, a mix, or a
+  random pick from the books you have begun; the style skill is made and ticked
+  with the same form (#13). A mix is blended, or takes each part (sentences,
+  dialogue, point of view, voice, pace, ways of telling) from a source of its
+  own. A random pick is shown first, with Pick again, or kept a surprise until
+  the story's last page. From the command line: `startFromForm` with `manner`,
+  `pickManner` and a seed, and `styleSkill` with `parts` or `random`. It needs
+  an Omabook with style profiles (0.6.0); elsewhere the field is not there.
+
+### Fixed
+
+- A book Storyteller wrote can no longer be named as the source of a style
+  skill, nor counted among an author's (#13).
+
 ## [1.7] - 2026-11-29
 
 Needs Omabook 0.1.7.1 or newer; the translated forms and the skill groups need

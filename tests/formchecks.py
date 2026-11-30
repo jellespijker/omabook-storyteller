@@ -1,6 +1,13 @@
 """What tests/run.py asks of the form that starts a story, beyond its fields."""
 
 
+def laid_out(fields):
+    """The fields in their order, the manner's (tests/mannermix.py) aside, and where a story may live."""
+    ordinary = ["wish", "where", "story", "chapter", "skills", "pov", "tone", "chapters", "words"]
+    assert [one for one in fields if not one.startswith("manner")] == ordinary, list(fields)
+    assert [choice["value"] for choice in fields["where"]["choices"]] == ["new", "world", "sequel", "branch"]
+
+
 def skills_offered(field, skills):
     """Every skill is a box to tick, standing in the group of its kind."""
     assert {choice["value"] for choice in field["choices"]} == {skill["id"] for skill in skills}

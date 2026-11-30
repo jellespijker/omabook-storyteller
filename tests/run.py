@@ -32,6 +32,7 @@ import branches
 import evalrun
 import formchecks
 import manner
+import mannermix
 import sharing
 import skillhub
 from bench import NAME, OMABOOK, ROOT, Bench, names
@@ -453,8 +454,7 @@ def main():
         form = bench.ok("storyForm")
         fields = {field["id"]: field for field in form["fields"]}
         assert form["title"] == "Write a new story" and form["accept"] == "Start Writing"
-        assert list(fields) == ["wish", "where", "story", "chapter", "skills", "pov", "tone", "chapters", "words"], list(fields)
-        assert [choice["value"] for choice in fields["where"]["choices"]] == ["new", "world", "sequel", "branch"]
+        formchecks.laid_out(fields)
         offered = {choice["value"]: choice for choice in fields["story"]["choices"]}
         assert story_id in offered and fork_id in offered and sequel_id in offered and "ended" in offered[story_id]["help"]
         assert fields["story"]["when"] == {"where": ["world", "sequel", "branch"]} and fields["chapter"]["when"] == {"where": "branch"}
@@ -570,7 +570,7 @@ def main():
         step("the plugin runs from any folder with --folder, its book format included")
 
         manner.check(bench, step)
-
+        mannermix.check(bench, step)
         print("\nAll %d steps passed." % len(passed))
         if "--keep" in sys.argv:
             print("The scratch folder is kept: " + bench.scratch)

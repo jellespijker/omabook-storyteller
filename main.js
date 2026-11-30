@@ -28,6 +28,7 @@
 //    ones above it.
 omabook.include("lib/util.js");         // Util: small helpers
 omabook.include("lib/config.js");       // Config: the settings and their defaults
+omabook.include("lib/surprises.js");    // Surprises: what a random manner was, until the story ends
 omabook.include("lib/storyfile.js");    // Stories: the .story file and its book format
 omabook.include("lib/prompts.js");      // Prompts: every word sent to the model
 omabook.include("lib/evalprompts.js");  // EvalPrompts: the words for the skills' evals
@@ -41,6 +42,7 @@ omabook.include("lib/describedprompts.js"); // DescribedPrompts: its words for w
 omabook.include("lib/techniques.js");   // Techniques: what a style profile says, in those words
 omabook.include("lib/profiles.js");     // Profiles: how Omabook says books are written
 omabook.include("lib/echoes.js");       // Echoes: whether words are a book's names or phrases
+omabook.include("lib/blend.js");        // Blend: books and authors mixed into one manner
 omabook.include("lib/world.js");        // World: the two graphs of a story
 omabook.include("lib/checks.js");       // Checks: what a program can count in a draft
 omabook.include("lib/jobs.js");         // Jobs: work in progress, kept on disk
@@ -52,9 +54,13 @@ omabook.include("lib/sharing.js");      // Sharing: a story's world in a publish
 omabook.include("lib/reading.js");      // Reading: page turns, steering, questions
 omabook.include("lib/removal.js");      // Removal: a story, its world, and the stories that share it
 omabook.include("lib/wordstables.js");  // WordsTables: the forms in other languages
+omabook.include("lib/mannerwords.js");  // MannerWords: those of a manner, in other languages
 omabook.include("lib/words.js");         // Words: what is said in the reader's language
+omabook.include("lib/mannerfields.js"); // MannerFields: "In the manner of" in the forms
 omabook.include("lib/forms.js");        // Forms: what the reader is asked to fill in
 omabook.include("lib/manner.js");       // Manner: a skill from how books or an author write
+omabook.include("lib/atrandom.js");     // AtRandom: a manner picked from the library
+omabook.include("lib/starting.js");     // Starting: a story as a form describes it
 
 // 2. What the plugin adds to Omabook.
 
@@ -197,7 +203,7 @@ command("story-shared-world", "Storyteller: write in a world shared with you", "
 
 // A style skill from how books or an author write; only on an Omabook that
 // has style profiles (see manner.js).
-Manner.register(command, startFromForm);
+Manner.register(command, fromTheForm);
 
 // 3. What the reader does. The three reader events carry the same thing:
 //    {id, generated, identifiers, section, sections, fraction, percent}.
@@ -252,8 +258,8 @@ function opened(made, section) {
 // ("lush, kishotenketsu"); left out or empty, the defaults in the settings.
 // `length` is {chapters, words}, for this story; the settings when left out.
 function startStory(wish, skills, length) {
-    const chosen = pickSkills(skills, true);
-    return Writer.start(wish, chosen.map(Skills.snapshot), lengthOf(length)).then(function (made) { return opened(made); });
+    const chosen = Starting.skills(skills, true);
+    return Writer.start(wish, chosen.map(Skills.snapshot), Starting.length(length)).then(function (made) { return opened(made); });
 }
 
 // --- Starting from the shelf ------------------------------------------------
@@ -267,7 +273,7 @@ function writeFromTheShelf() {
         omabook.say("Picking up the story that was being started…");
         return resume(unfinished.story);
     }
-    return omabook.ui.form(storyForm()).then(function (values) { return values ? startFromForm(values) : null; });
+    return omabook.ui.form(storyForm()).then(function (values) { return values ? fromTheForm(values) : null; });
 }
 
 // The form put to Omabook as the shelf entry puts it, for the tests: Omabook
@@ -279,48 +285,22 @@ function storyForm(language) { return language ? Words.inLanguage(language, Form
 // The form that asks where a story splits off, as the branch command puts it.
 function branchForm(bookId) { return Forms.branch(bookId); }
 
-function lengthOf(given) {
-    if (!given || (!given.chapters && !given.words))
-        return null;
-    return {chapters: given.chapters ? Math.max(2, Math.min(60, Math.round(Number(given.chapters)))) : 0,
-            words: given.words ? Math.max(150, Math.min(6000, Math.round(Number(given.words)))) : 0};
-}
-
 // Starts the story the form describes. Also for the command line:
 //   omabook plugin run storyteller startFromForm '[{"wish": "...", "where": "world", "story": "<id>"}]'
 // `where` is "new" (the default), "world", "sequel" or "branch"; `story`
-// the story it is linked to; `chapter` where a branch leaves it.
-function startFromForm(values) {
-    values = values || {};
-    const where = values.where || "new";
-    const extras = [Util.text(values.tone) ? "Tone: " + Util.text(values.tone) + "." : "",
-                    values.pov === "first" ? "Tell it in the first person." : values.pov === "third" ? "Tell it in close third person." : ""];
-    const wish = [Util.text(values.wish)].concat(extras).filter(Boolean).join(" ");
-    const length = lengthOf(values);
-    // Skills that were given are those, none included; not given, the defaults.
-    const given = values.skills !== undefined;
-    if (where === "new") {
-        const chosen = given ? pickSkills(Util.list(values.skills), false) : pickSkills([], true);
-        return Writer.start(wish, chosen.map(Skills.snapshot), length).then(function (made) { return opened(made); });
-    }
-    if (["world", "sequel", "branch"].indexOf(where) < 0)
-        throw new Error("A story lives in a world of its own (new), in the world of another (world), after one (sequel) or branches from one (branch); not \"" + where + "\".");
-    const parent = values.story && Stories.exists(values.story) ? Stories.load(values.story) : null;
-    if (!parent)
-        throw new Error("Choose which of your stories it goes with.");
-    const parentBook = Stories.bookOf(parent);
-    const chosen = given && Util.list(values.skills).length ? pickSkills(Util.list(values.skills), false).map(Skills.snapshot) : [];
-    if (where === "sequel") {
-        if (!parent.ended)
-            throw new Error("\"" + parent.title + "\" has not ended yet; a sequel follows an ending. A new story in its world, or a branch, can start now.");
-        return Writer.sequel(parent, wish, chosen, length).then(function (made) { return opened(made); });
-    }
-    if (where === "world")
-        return Writer.inWorld(parent, parentBook ? parentBook.id : 0, wish, chosen, length).then(function (made) { return opened(made); });
-    if (!parentBook)
-        throw new Error("\"" + parent.title + "\" is not in this library, so it can't be branched.");
-    return branch(parentBook.id, wish, Math.max(1, Math.min(parent.chapters.length, Number(values.chapter) || 1)));
-}
+// the story it is linked to; `chapter` where a branch leaves it. `manner`
+// ("books", "author", "mix" or "random", with the form's other manner_
+// fields) makes a style skill and writes the story with it (starting.js).
+function startFromForm(values) { return Starting.direct(values || {}, doors()); }
+
+// The same from a form in the window, which shows a random pick first.
+function fromTheForm(values) { return Starting.fromForm(values, doors()); }
+
+function doors() { return {opened: function (made) { return opened(made); }, branch: branch}; }
+
+// The books a seed picks for a random manner, with nothing made of them:
+//   omabook plugin run storyteller pickManner '[2, "a seed"]'
+function pickManner(count, seed) { return Starting.pick(count, seed); }
 
 // --- Removing a story (removal.js) ----------------------------------------
 
@@ -345,27 +325,8 @@ function storySharing(bookId, choice) { return Sharing.choose(Stories.own(bookId
 function worldsSharedHere() { return Sharing.layers(); }
 
 function writeInSharedWorld(scope, wish, skills, length, share) {
-    const chosen = pickSkills(skills || [], true).map(Skills.snapshot);
-    return Sharing.writeIn(scope, wish, chosen, lengthOf(length), share).then(function (made) { return opened(made); });
-}
-
-// Skills named in words or as a list, settled, or an Error that says which
-// names were not understood. `orDefaults`: nothing named is the defaults.
-function pickSkills(asked, orDefaults) {
-    let ids = asked;
-    if (!Array.isArray(asked)) {
-        const chosen = Skills.choose(asked || "");
-        if (chosen.unknown.length > 0)
-            throw new Error("There is no skill for \"" + chosen.unknown.join("\", \"") + "\". These are the skills: "
-                            + Skills.all().map(function (skill) { return skill.id; }).join(", ") + ".");
-        ids = chosen.ids;
-    }
-    if (ids.length === 0 && orDefaults)
-        ids = Config.get("skills");
-    const settled = Skills.settle(ids);
-    if (settled.problems.length > 0)
-        throw new Error("Those skills can't be used: " + settled.problems.join("; ") + ".");
-    return settled.skills;
+    const chosen = Starting.skills(skills || [], true).map(Skills.snapshot);
+    return Sharing.writeIn(scope, wish, chosen, Starting.length(length), share).then(function (made) { return opened(made); });
 }
 
 // Writes the next chapter now, whether or not the reader is near the end
@@ -408,7 +369,7 @@ function sequel(bookId, wish, skills) {
     const mine = Stories.own(bookId, "followed by a sequel");
     if (!mine.story.ended)
         throw new Error("\"" + mine.story.title + "\" has not ended yet; a sequel follows an ending. You can branch it instead.");
-    const chosen = skills ? pickSkills(skills, false).map(Skills.snapshot) : [];
+    const chosen = skills ? Starting.skills(skills, false).map(Skills.snapshot) : [];
     return Writer.sequel(mine.story, wish, chosen).then(function (made) { return opened(made); });
 }
 
@@ -438,9 +399,10 @@ function removeSkill(id) { return Skills.remove(id); }
 // Switches a skill off (it is offered to no story and shapes none), or on.
 function switchSkill(id, on) { return Skills.switchOn(id, on !== false); }
 
-// A skill from how a book (its number), several (a list of them) or an
-// author ({"author": "..."}) write, as far as they are read: technique only.
-function styleSkill(what) { return Manner.make(what); }
+// A skill from how a book (its number), several (a list of them), an author
+// ({"author": "..."}), a mix ({"books", "authors", "parts"}) or a random
+// pick ({"random": 2, "seed"}) writes, as far as read: technique only.
+function styleSkill(what) { return Starting.styleSkill(what); }
 
 // For the skills' evals (tests/evals.py --quality): a brief written with a
 // skill, or with none (`id` empty), and a result graded against statements.
@@ -458,7 +420,7 @@ function storySkills(bookId) {
 // Sets the skills a story is written with from its next chapter on: a list
 // of names, or words. An empty list is none.
 function setSkills(bookId, ids, by) {
-    const mine = Stories.own(bookId, "changed"), chosen = pickSkills(ids, false), story = mine.story;
+    const mine = Stories.own(bookId, "changed"), chosen = Starting.skills(ids, false), story = mine.story;
     story.skills = chosen.map(Skills.snapshot);
     story.skillLog = Util.list(story.skillLog).concat([{at: Util.now(), chapter: story.chapters.length + 1,
                                                         skills: chosen.map(function (one) { return one.id; }), by: by || "reader"}]);

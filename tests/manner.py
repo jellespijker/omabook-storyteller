@@ -284,4 +284,11 @@ def real(bench, step, unread):
     author = bench.ok("styleSkill", {"author": AUTHOR})
     assert source in author["books"] and len(author["books"]) > 1, author
     holds_nothing(body_of(bench, author), [text, TEXT], ["Odile", "Fenwright", "Pemberton"])
+    # A pick at random and a mix, from Omabook's own profiles.
+    drawn = bench.ok("styleSkill", {"random": 2, "seed": "real"})
+    assert drawn["seed"] == "real" and drawn["books"] and unread not in drawn["books"], drawn
+    mixed = bench.ok("styleSkill", {"books": [source], "parts": {"speech": source, "prose": f"author:{AUTHOR}"}})
+    for skill in (drawn, mixed):
+        sources = [bench.omabook("text", book).stdout for book in skill["books"]]
+        holds_nothing(body_of(bench, skill), sources, ["Odile", "Fenwright", "Pemberton"])
     step("with Omabook's own style profiles, a skill is made of a book read and of its author; a book not begun is refused")

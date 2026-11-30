@@ -46,6 +46,7 @@ Switched on, Storyteller puts one entry at the start of the shelf, in every view
 | What should it be? | A mood, a kind of story, a what-if. Empty: surprise me. |
 | Where does it live? | **A world of its own**; **a new story in the world of** one of yours; **a sequel** to one that has ended; or **a branch** of one from a chapter you choose. Offered once you have a story. |
 | Which story? / Branch from chapter | Shown when the story is linked to another. |
+| In the manner of | Nobody in particular, books, an author, a mix or a random pick: see [In the manner of books or an author](#in-the-manner-of-books-or-an-author). Offered on an Omabook with style profiles, once you have begun a book; not for a branch. |
 | Write it with | The [skills](#skills), style, structure, genre and craft, ticked or not. Your default skills start ticked. A sequel or a story in another's world is written as that one was unless you tick others; a branch always is. |
 | Point of view, Tone | For what the skills leave open. |
 | Chapters, Words a chapter | This story's length. The settings' `chapters` and `chapter_words` are where they start. |
@@ -202,15 +203,49 @@ omabook plugin run storyteller styleSkill '[[12, 14]]'                  # severa
 omabook plugin run storyteller styleSkill '[{"author": "Ann Author"}]'  # an author; "tenant" picks a top-level collection
 ```
 
+#### In the form of a new story
+
+"Write a new story" has the same choice as a field, **In the manner of**, so one form does it all: the skill is made when you send the form, ticked for that story beside the skills you chose, and the story starts. A story takes two style skills at most, so with two ticked already the first makes way. A sequel or a story in another's world keeps that one's skills, with the new manner in place of an earlier one; a branch is written as its story is.
+
+| Choice | What it takes |
+|---|---|
+| Nobody in particular | No manner (the default). |
+| Books you choose | The books ticked, blended. |
+| An author | That author's books, as far as read. |
+| A mix of books and authors | Everything ticked, blended by the words of all their books together, so a long book or a prolific author weighs more. Each part can instead come from one book or author, ticked above or not: sentences and vocabulary; dialogue share; point of view and tense; voice and tone; pace and tension (with where the turns fall); ways of telling (scene or summary, and the three devices). With nothing ticked, a part not given a source is left to the story. |
+| At random | One, two or three of the books you have begun that have at least a profile's worth of sentences. What was picked is shown before anything is written, with **Pick again**; leaving that form starts nothing. **Keep it a surprise** shows nothing: the last page of the finished story says what it was. |
+
+Two points of view or tenses can't be blended: the blend takes what more than half of the words share, and says nothing where there is no such thing, and **Point of view and tense from** settles it with one choice. The form's own "Point of view" is told to the model as part of your wish; the skill says that the story's choice goes first.
+
+When a source can't give what was asked (not read far enough, or nothing of the part chosen from it), a short form says so before the story starts, with what would help: read further, have Omabook describe the book, or give the tone yourself under Tone. That part is left to the story, never filled from another source. Where nothing is left to make a skill from (fewer than three techniques), no story is started and the reason is told.
+
+From the command line, with no form in between:
+
+```bash
+omabook plugin run storyteller startFromForm '[{"manner": "books", "manner_books": [12, 14]}]'
+omabook plugin run storyteller startFromForm '[{"manner": "author", "manner_author": "Ann Author"}]'
+omabook plugin run storyteller startFromForm '[{"manner": "mix", "manner_mix": [12], "manner_authors": ["Ann Author"], "manner_view": "book:14"}]'
+omabook plugin run storyteller pickManner '[2, "a seed"]'      # which books the seed picks; nothing is made
+omabook plugin run storyteller startFromForm '[{"manner": "random", "manner_count": 2, "manner_seed": "a seed"}]'
+omabook plugin run storyteller styleSkill '[{"books": [12], "parts": {"voice": 14, "pace": "author:Ann Author"}}]'
+omabook plugin run storyteller styleSkill '[{"random": 2, "seed": "a seed"}]'
+```
+
+The parts are `prose`, `speech`, `view`, `voice`, `pace` and `telling` (in the form's values, `manner_prose` and so on). The same seed picks the same books as long as the library and how far you have read it give the same candidates. `"manner_surprise": true` (or `"surprise": true`) keeps the pick out of what is answered; `pickManner` with the same seed would still tell it.
+
+A surprise's skill says "a surprise" in place of its sources. What it was is kept in `data/surprises.json` (readable by whoever looks, like the plan in a story's file) until a story written with it ends; then it goes into that story and its last page, which a sequel or branch of it does again at its own end.
+
+#### What is taken
+
 What it takes is **technique only**:
 
 - sentence and paragraph length and how much they vary, the share of dialogue, scene or summary, the vocabulary and reading level, the person and tense;
 - where you had the books described with AI in Omabook: voice, tone, pace and three ways of telling (an unreliable narrator, a frame story, flashbacks). Tropes that say what a book is about (a heist, revenge) are not taken;
 - from books you have read to the end: how tension runs, and how far in the turns fall. Chapter length is left to the story's own settings.
 
-No sentence, name, place or plot goes along. The skill is written in the plugin's own words (`lib/styleprompts.js`, `lib/describedprompts.js`): a profile's numbers choose among them and its words are looked up in fixed lists, so the AI is not asked and nothing of a book is copied. Each line is then checked against the source books: one that holds a name the graph, the library or the originality rule knows, a word a book only writes with a capital, or a run of five words found in a book, is left out (how many is said, not which: you may not have reached it). The skill also tells the model to take the techniques and nothing else, and the originality rule stands as for every story.
+No sentence, name, place or plot goes along. The skill is written in the plugin's own words (`lib/styleprompts.js`, `lib/describedprompts.js`): a profile's numbers choose among them and its words are looked up in fixed lists, so the AI is not asked and nothing of a book is copied. Each line is then checked against every source book, of every part of a mix and of a random pick: one that holds a name the graph, the library or the originality rule knows, a word a book only writes with a capital, or a run of five words found in a book, is left out (how many is said, not which: you may not have reached it). The skill also tells the model to take the techniques and nothing else, and the originality rule stands as for every story.
 
-A profile covers only what you have read, so a book not begun tells nothing. Making the skill again for the same books or author, after reading further, replaces it. It is an ordinary style skill after that: `skill`, `removeSkill` and the story's skills treat it as any other.
+A book Storyteller wrote is never a source: it is refused by number, not listed in the forms, never picked, and left out of an author's books. A profile covers only what you have read, so a book not begun tells nothing. Making the skill again for the same books or author, after reading further, replaces it. It is an ordinary style skill after that: `skill`, `removeSkill` and the story's skills treat it as any other.
 
 ### Skills elsewhere
 
@@ -442,6 +477,12 @@ lib/sharing.js        a story's world in a published or shared collection; writi
 lib/reading.js        page turns (when to write, what to reveal), steering, asking the author
 lib/removal.js        removing a story, its world, and asking about the stories that share it
 lib/forms.js          the forms: a new story from the shelf, and where a branch splits off
+lib/blend.js          a manner from books and authors: blended, or part by part
+lib/atrandom.js       a manner picked at random, repeatable by its seed
+lib/mannerfields.js   "In the manner of" in the form, and what is said of a pick
+lib/mannerwords.js    those words in other languages
+lib/starting.js       a story as a form or the command line describes it: skills, length, where it lives, manner
+lib/surprises.js      what a surprise was made from, until its story ends
 skills/               the built-in skills, each <name>/SKILL.md with its evals/
 docs/craft.md         how stories work and what is known about long fiction from models, with sources
 tests/run.py          the tests: the whole life of a story, driven from the command line
@@ -450,6 +491,7 @@ tests/bench.py        the scratch home, library and plugin folder the tests driv
 tests/evals.py        the skills' evals: checks with the stand-in model; --quality on the real AI
 tests/refused/        skills that must be refused, one for each reason
 tests/stub_ai.py      a stand-in for the model that answers canned text
+tests/mannermix.py    its steps for a manner from the form: mixes, random picks and surprises, over stand-in profiles
 tests/window/         the plugin in Omabook's real window, offscreen (needs Omabook's source)
 data/                 made when the plugin runs: stories/, jobs/, skills/, settings.json (not in the repository)
 ```
@@ -500,7 +542,7 @@ python3 tests/run.py            # needs omabook on the PATH, or OMABOOK=/path/to
 python3 tests/run.py --keep     # leave the scratch folder to look at
 ```
 
-The tests need no window and no model. They make a scratch home, a scratch library with one ordinary book and a little graph, copy the plugin into a scratch plugin folder, set Omabook's AI to the command `tests/stub_ai.py`, and then drive `omabook plugin run` through the whole life of a story (60 steps): skills loaded, refused for imitation, for speaking over the rules, for injected markers and for taken names, added, switched off and removed, and installed from a GitHub repository, folder and file (served by the test itself); a story started with two skills, which reach the requests of their stages and no others; a world built in its own scope, a collision with a library name rejected and renamed, chapter one read over and mended by edits (one that can't be placed is left out), costs kept by task, continuity kept in the plan graph and handed on, page turns that do and do not write chapter two, steering (with "write it lusher" choosing a skill, which puts out the one it excludes), the panel adding and removing skills, asking the author with and without spoilers, a chapter interrupted and picked up (in the update and in the editor's pass, neither paid for twice), the end, a sequel and a branch written with their parent's skills, a branch with copied graphs and lineage, its timeline split off its parent's, cut where the reader is, branched again and removed (`tests/branches.py`), the refusals for a book by a person, answers that are no good, and a lost working copy restored; and a story in a shared collection (`tests/sharing.py`): what a collection takes of it and what it leaves, its file only when chosen, each thing of its world marked where it was met, a published snapshot with nothing of the plan or the chapters in it, and a friend on a second scratch home who subscribes to it and joins a shared space of it through a folder (and, with an Omabook that carries worlds, gets the world cut at their place and writes a story in it).
+The tests need no window and no model. They make a scratch home, a scratch library with one ordinary book and a little graph, copy the plugin into a scratch plugin folder, set Omabook's AI to the command `tests/stub_ai.py`, and then drive `omabook plugin run` through the whole life of a story: skills loaded, refused for imitation, for speaking over the rules, for injected markers and for taken names, added, switched off and removed, and installed from a GitHub repository, folder and file (served by the test itself); a story started with two skills, which reach the requests of their stages and no others; a world built in its own scope, a collision with a library name rejected and renamed, chapter one read over and mended by edits (one that can't be placed is left out), costs kept by task, continuity kept in the plan graph and handed on, page turns that do and do not write chapter two, steering (with "write it lusher" choosing a skill, which puts out the one it excludes), the panel adding and removing skills, asking the author with and without spoilers, a chapter interrupted and picked up (in the update and in the editor's pass, neither paid for twice), the end, a sequel and a branch written with their parent's skills, a branch with copied graphs and lineage, its timeline split off its parent's, cut where the reader is, branched again and removed (`tests/branches.py`), the refusals for a book by a person, answers that are no good, and a lost working copy restored; and a story in a shared collection (`tests/sharing.py`): what a collection takes of it and what it leaves, its file only when chosen, each thing of its world marked where it was met, a published snapshot with nothing of the plan or the chapters in it, and a friend on a second scratch home who subscribes to it and joins a shared space of it through a folder (and, with an Omabook that carries worlds, gets the world cut at their place and writes a story in it). A manner from the form is tested last, over stand-in style profiles (`tests/mannermix.py`): each part of a mix from its own source, the check against every source, our own books refused, a seeded pick, Pick again, and a surprise that no prompt, answer or page tells before the end.
 
 The skills have evals of their own, in the layout of Anthropic's [skill-creator](https://github.com/anthropics/skills): each skill's `evals/` holds cases (a brief, what a good result looks like, statements to judge it by, and for some a count to compare). `python3 tests/evals.py` checks, with the stand-in model, that every skill loads, is valid Agent Skills front matter, has well-formed cases, and that every skill in `tests/refused/` is refused for its reason. `python3 tests/evals.py --quality` runs every case on the real AI twice, with the skill and without it, has each result graded against the statements and counted, and writes skill-creator's workspace layout (`--skill-creator <its folder>` runs its benchmark over it). That costs: 36 drafts and 36 gradings, about 40 minutes with Claude Code. See [What the evals found](#what-the-evals-found).
 
