@@ -13,6 +13,8 @@ The folder named by STUB_DIR holds:
   control.json   how to misbehave, written by the test (all optional):
       {"collide_world": true}    the world uses a name from the library
       {"collide_chapter": true}  the chapter does
+      {"epithet": "Hand"}        a character of the cast also goes by "the Hand", and a
+                                 rename only offers another name holding it
       {"rename_bad": true}       a rename answers with another taken name
       {"bad_once": "cast"}       the first answer for that task is not JSON
       {"empty": "chapter"}       every answer for that task is empty
@@ -78,7 +80,15 @@ def world(control):
     }
 
 
-def cast():
+def cast(control):
+    made = people()
+    if control.get("epithet"):
+        word = control["epithet"]
+        made["characters"][1]["aliases"] = [word if control.get("lower") or " " in word else "the " + word]
+    return made
+
+
+def people():
     return {
         "characters": [
             {"name": "Ilse Marrow", "aliases": ["the tally-keeper"], "role": "protagonist", "summary": "Keeps the tithe tallies.",
@@ -216,7 +226,11 @@ def rename(prompt, control):
     if control.get("rename_bad"):
         # Out of one taken name, into another.
         return {"renames": {hit: TAKEN_PERSON if hit == TAKEN_PLACE else TAKEN_PLACE for hit in hits}}
-    return {"renames": {hit: fresh[index % len(fresh)] for index, hit in enumerate(hits)}}
+    word = control.get("epithet")
+    renames = {hit: fresh[index % len(fresh)] for index, hit in enumerate(hits)}
+    # A model that will not let go of its word, nor of a part of it.
+    renames.update({hit: "Grey " + word if hit == word else hit for hit in hits if word and hit in word})
+    return {"renames": renames}
 
 
 def eval_draft(prompt):
@@ -256,7 +270,7 @@ def main():
     if task == "world":
         answer = world(control)
     elif task == "cast":
-        answer = cast()
+        answer = cast(control)
     elif task == "plot":
         answer = plot(int(re.search(r"for exactly (\d+) chapters", prompt).group(1)))
     elif task == "sequel":

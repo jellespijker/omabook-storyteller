@@ -344,6 +344,8 @@ omabook plugin run storyteller checkOriginality '["They sailed for Harrowgate at
 
 **What this does not catch.** It catches names, and only names it knows. A plot borrowed under new names, a scene, a magic system renamed, a voice: no list of words can see those, and they rest on the rule in the prompt and on the model keeping it. A name from a book you never added to your library is unknown to it unless it is one of the sixty on the built-in list. And it errs both ways with ordinary words: a single-word name counts only when it is written with a capital in the middle of a sentence, so a character called Hope is seldom mistaken for hope, but a name used only at the start of sentences would slip through, and a name that is also a common word ("River", "King") is let go altogether.
 
+**Everyday words that are names.** A single word such as "Hand" can be a character's epithet in one book or an author's surname, and still be an ordinary word. For such words, listed in `lib/ordinary.js` for English and for the Dutch, German, French and Spanish of the books in your library, Storyteller tells the model before it answers not to name anything with them, and asks for another name when it does anyway, but keeps the draft if the model will not give them up. Longer names holding one ("Elizabeth Hand") are refused as ever, and so is anything you add with `forbid`. `forbiddenNames` marks these words `everyday`.
+
 ### When the next chapter is written
 
 On every page turn in one of its books (`page.turned`, which Omabook sends a moment after you stop), the plugin looks at where you are. It writes the next chapter when you are in the last chapter there is, at least 35% of the way through it (`write_at`), and nothing is being written already.
@@ -464,6 +466,8 @@ lib/prompts.js        every word sent to the model, one function per request
 lib/evalprompts.js    the words of the skills' evals
 lib/ai.js             asking the model and checking the answer; one retry
 lib/originality.js    the forbidden names: collecting them, finding them, having them renamed
+lib/ordinary.js       everyday words that are also names, in five languages
+lib/nameprompts.js    the words that tell the model which of them to avoid
 lib/skills.js         skills: reading, checking and refusing them, choosing them, adding and installing them
 lib/checks.js         what a program can count in a draft: stock phrases, repeats, echoes, overused motifs
 lib/taste.js          what the reader likes, as abstractions with the names taken out

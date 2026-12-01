@@ -33,6 +33,8 @@ omabook.include("lib/storyfile.js");    // Stories: the .story file and its book
 omabook.include("lib/prompts.js");      // Prompts: every word sent to the model
 omabook.include("lib/evalprompts.js");  // EvalPrompts: the words for the skills' evals
 omabook.include("lib/ai.js");           // Ai: asking the model, checking the answer
+omabook.include("lib/ordinary.js");     // Ordinary: everyday words that are also names
+omabook.include("lib/nameprompts.js");  // NamePrompts: the words saying which to avoid
 omabook.include("lib/originality.js");  // Originality: the forbidden names
 omabook.include("lib/taste.js");        // Taste: what the reader likes, as abstractions
 omabook.include("lib/skills.js");       // Skills: Markdown files that shape how a story is written
@@ -499,10 +501,7 @@ function allow(name) {
     return settings({allowed_names: Config.get("allowed_names").filter(function (other) { return Util.norm(other) !== Util.norm(name); }).concat([Util.text(name)])}).allowed_names;
 }
 
-function forbiddenNames() {
-    const names = Originality.forbidden();
-    return Object.keys(names).map(function (norm) { return {name: names[norm].name, from: names[norm].source}; });
-}
+function forbiddenNames() { return Originality.listed(); }
 
 function checkOriginality(text) { return Originality.hitsIn({text: Util.text(text)}); }
 

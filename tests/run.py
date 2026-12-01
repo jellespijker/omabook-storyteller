@@ -33,6 +33,7 @@ import evalrun
 import formchecks
 import manner
 import mannermix
+import originality
 import sharing
 import skillhub
 from bench import NAME, OMABOOK, ROOT, Bench, names
@@ -85,19 +86,7 @@ def main():
             assert name not in taste, (name, taste)
         step("the taste profile holds themes and kinds of thing: no name from the library, and no invention of its books")
 
-        forbidden = [entry["name"] for entry in bench.ok("forbiddenNames")]
-        for name in ("Vesper Quill", "Quillmaster", "Harrowgate", "Brass Orchard", "Mira Tolland", "Tolland", "Gandalf"):
-            assert name in forbidden, (name, forbidden)
-        assert "debts between friends" not in forbidden and "tidal mechanics" not in forbidden
-        assert bench.ok("checkOriginality", "She rose early. Rose petals fell. He handed Vesper Quill the key in harrowgate.") == ["Vesper Quill"]
-        assert bench.ok("checkOriginality", "They sailed for Harrowgate at dawn.") == ["Harrowgate"]
-        bench.ok("forbid", "Zorvath")
-        assert bench.ok("checkOriginality", "They met Zorvath on the road.") == ["Zorvath"]
-        bench.ok("allow", "Harrowgate")
-        assert bench.ok("checkOriginality", "They sailed for Harrowgate at dawn.") == []
-        bench.ok("settings", {"allowed_names": []})
-        step("forbidden names come from the graph, the library, the built-in list and the reader's own")
-
+        originality.collected(bench, step)
 
         # --------------------------------------------------------------- skills
         listed = bench.ok("skills")
@@ -571,6 +560,7 @@ def main():
 
         manner.check(bench, step)
         mannermix.check(bench, step)
+        originality.everyday_words(bench, step)
         print("\nAll %d steps passed." % len(passed))
         if "--keep" in sys.argv:
             print("The scratch folder is kept: " + bench.scratch)

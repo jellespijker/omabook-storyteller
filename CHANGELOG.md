@@ -10,6 +10,15 @@ moves those lines under its version.
 
 ## [Unreleased]
 
+### Fixed
+
+- An everyday word that is also a name somewhere in the library ("the Hand",
+  an author called Hand) no longer throws away a new story's cast, or a world,
+  plan or chapter (#15). The model is told before it answers not to name
+  anything with such words and is asked to rename them when it does; if it
+  keeps one, the story is kept with it. Full names, other names of books,
+  characters and authors, and your own forbidden names are refused as before.
+
 ## [1.8] - 2026-12-01
 
 Needs Omabook 0.1.7.1 or newer; choosing whose manner needs 0.6.0, the
