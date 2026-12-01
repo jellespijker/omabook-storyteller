@@ -13,8 +13,10 @@ The folder named by STUB_DIR holds:
   control.json   how to misbehave, written by the test (all optional):
       {"collide_world": true}    the world uses a name from the library
       {"collide_chapter": true}  the chapter does
-      {"epithet": "Hand"}        a character of the cast also goes by "the Hand", and a
-                                 rename only offers another name holding it
+      {"epithet": "Hand"}        a character of the cast also goes by "the Hand"
+      {"stubborn": "Hand"}       a rename offers another name that still holds that word
+      {"swap": true}             a rename offers Hand for Smid and Smid for Hand
+      {"chapter_word": "Hand"}   the chapter says "She gave the Hand a coin."
       {"rename_bad": true}       a rename answers with another taken name
       {"bad_once": "cast"}       the first answer for that task is not JSON
       {"empty": "chapter"}       every answer for that task is empty
@@ -178,6 +180,8 @@ def chapter(prompt, control):
              "",
              "On the stair she met %s, who said nothing about the weights. The harbour smelled of kelp and hot sand." % who,
              ""]
+    if control.get("chapter_word"):
+        lines += [f"She gave the {control['chapter_word']} a coin.", ""]
     filler = "She set the weight down, wrote the figure, and did not believe it. "
     while sum(len(line.split()) for line in lines) < words:
         lines += [filler * 6, ""]
@@ -226,10 +230,12 @@ def rename(prompt, control):
     if control.get("rename_bad"):
         # Out of one taken name, into another.
         return {"renames": {hit: TAKEN_PERSON if hit == TAKEN_PLACE else TAKEN_PLACE for hit in hits}}
-    word = control.get("epithet")
+    word = control.get("stubborn")
     renames = {hit: fresh[index % len(fresh)] for index, hit in enumerate(hits)}
     # A model that will not let go of its word, nor of a part of it.
     renames.update({hit: "Grey " + word if hit == word else hit for hit in hits if word and hit in word})
+    if control.get("swap"):
+        renames = {hit: "Smid" if hit == "Hand" else "Hand" for hit in hits}
     return {"renames": renames}
 
 
